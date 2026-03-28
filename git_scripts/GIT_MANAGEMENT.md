@@ -6,6 +6,55 @@
 - **本地目录**: `d:\RAG\ragflow`
 - **当前版本**: v0.24.0
 
+## 配置文件管理
+
+### 配置文件结构
+
+所有配置文件管理相关文件位于 `git_scripts/config/` 目录下：
+
+```
+git_scripts/config/
+├── README.md                # 配置管理说明文档
+├── env/                     # 环境变量配置
+│   └── .env.template        # 环境变量模板
+├── ide/                     # IDE 配置模板
+│   └── vscode.template.json # VS Code 配置模板
+└── scripts/                 # 配置管理脚本
+    ├── setup_config.ps1     # Windows 配置脚本
+    └── setup_config.sh      # Linux/Mac 配置脚本
+```
+
+### 使用方法
+
+#### Windows (PowerShell)
+
+```powershell
+# 运行配置脚本
+.git_scripts\config\scripts\setup_config.ps1
+
+# 手动复制模板
+Copy-Item .git_scripts\config\env\.env.template .\.env
+```
+
+#### Linux/Mac (Bash)
+
+```bash
+# 赋予执行权限
+chmod +x git_scripts/config/scripts/setup_config.sh
+
+# 运行配置脚本
+git_scripts/config/scripts/setup_config.sh
+
+# 手动复制模板
+cp git_scripts/config/env/.env.template .env
+```
+
+### 配置管理策略
+
+1. **模板文件**：所有配置文件都提供模板，命名为 `*.template`，纳入版本控制
+2. **本地配置**：本地实际使用的配置文件，根据模板创建，不纳入版本控制
+3. **敏感信息**：密码、API 密钥等敏感信息放在本地配置文件中，不要提交到版本控制
+
 ## 一、初始化配置
 
 ### 1. 配置 Git 用户信息
