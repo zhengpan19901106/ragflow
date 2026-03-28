@@ -32,7 +32,7 @@ git remote -v
 
 ### 脚本目录
 
-所有 Git 管理脚本位于 `git_scripts/` 目录下：
+所有 Git 管理脚本位于当前目录下：
 
 | 脚本名称 | 功能 | 适用系统 |
 |---------|------|----------|
@@ -49,13 +49,13 @@ git remote -v
 
 ```powershell
 # 推送代码
-.git_scripts\push.ps1
+.push.ps1
 
 # 拉取代码
-.git_scripts\pull.ps1
+.pull.ps1
 
 # 同步主分支更新
-.git_scripts\sync.ps1
+.sync.ps1
 ```
 
 #### Linux/Mac (Bash)
