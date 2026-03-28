@@ -54,6 +54,26 @@ cp git_scripts/config/env/.env.template .env
 1. **模板文件**：所有配置文件都提供模板，命名为 `*.template`，纳入版本控制
 2. **本地配置**：本地实际使用的配置文件，根据模板创建，不纳入版本控制
 3. **敏感信息**：密码、API 密钥等敏感信息放在本地配置文件中，不要提交到版本控制
+4. **统一管理**：所有配置相关文件都集中在 `git_scripts/config/` 目录下，便于统一管理
+5. **跨平台支持**：提供 Windows (PowerShell) 和 Linux/Mac (Bash) 版本的配置脚本
+
+### 配置文件说明
+
+| 配置文件 | 用途 | 管理方式 |
+|---------|------|----------|
+| `.env` | 环境变量配置 | 本地文件，Git 忽略 |
+| `.vscode/launch.json` | VS Code 启动配置 | 本地文件，Git 忽略 |
+| `git_scripts/config/env/.env.template` | 环境变量模板 | 版本控制 |
+| `git_scripts/config/ide/vscode.template.json` | VS Code 配置模板 | 版本控制 |
+| `git_scripts/config/scripts/setup_config.ps1` | Windows 配置脚本 | 版本控制 |
+| `git_scripts/config/scripts/setup_config.sh` | Linux/Mac 配置脚本 | 版本控制 |
+
+### 配置更新流程
+
+1. **更新模板**：当需要修改配置结构时，更新 `*.template` 文件
+2. **同步本地**：运行配置脚本更新本地配置文件
+3. **验证配置**：确保本地配置文件正确无误
+4. **提交变更**：只提交模板文件的变更，不提交本地配置文件
 
 ## 一、初始化配置
 
