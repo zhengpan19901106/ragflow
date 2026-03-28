@@ -6,9 +6,9 @@
 - **本地目录**: `d:\RAG\ragflow`
 - **当前版本**: v0.24.0
 
-## 配置文件管理
+## 一、配置文件管理
 
-### 配置文件结构
+### 1. 配置文件结构
 
 所有配置文件管理相关文件位于 `git_scripts/config/` 目录下：
 
@@ -24,7 +24,7 @@ git_scripts/config/
     └── setup_config.sh      # Linux/Mac 配置脚本
 ```
 
-### 使用方法
+### 2. 使用方法
 
 #### Windows (PowerShell)
 
@@ -49,7 +49,7 @@ git_scripts/config/scripts/setup_config.sh
 cp git_scripts/config/env/.env.template .env
 ```
 
-### 配置管理策略
+### 3. 配置管理策略
 
 1. **模板文件**：所有配置文件都提供模板，命名为 `*.template`，纳入版本控制
 2. **本地配置**：本地实际使用的配置文件，根据模板创建，不纳入版本控制
@@ -57,7 +57,7 @@ cp git_scripts/config/env/.env.template .env
 4. **统一管理**：所有配置相关文件都集中在 `git_scripts/config/` 目录下，便于统一管理
 5. **跨平台支持**：提供 Windows (PowerShell) 和 Linux/Mac (Bash) 版本的配置脚本
 
-### 配置文件说明
+### 4. 配置文件说明
 
 | 配置文件 | 用途 | 管理方式 |
 |---------|------|----------|
@@ -68,14 +68,14 @@ cp git_scripts/config/env/.env.template .env
 | `git_scripts/config/scripts/setup_config.ps1` | Windows 配置脚本 | 版本控制 |
 | `git_scripts/config/scripts/setup_config.sh` | Linux/Mac 配置脚本 | 版本控制 |
 
-### 配置更新流程
+### 5. 配置更新流程
 
 1. **更新模板**：当需要修改配置结构时，更新 `*.template` 文件
 2. **同步本地**：运行配置脚本更新本地配置文件
 3. **验证配置**：确保本地配置文件正确无误
 4. **提交变更**：只提交模板文件的变更，不提交本地配置文件
 
-## 一、初始化配置
+## 二、初始化配置
 
 ### 1. 配置 Git 用户信息
 
@@ -97,11 +97,11 @@ git config --list
 git remote -v
 ```
 
-## 二、Git 管理脚本
+## 三、Git 管理脚本
 
-### 脚本目录
+### 1. 脚本目录
 
-所有 Git 管理脚本位于当前目录下：
+所有 Git 管理脚本位于 `git_scripts/` 目录下：
 
 | 脚本名称 | 功能 | 适用系统 |
 |---------|------|----------|
@@ -112,19 +112,19 @@ git remote -v
 | `pull.ps1` | 从远程仓库拉取代码 | Windows |
 | `sync.ps1` | 同步主分支更新 | Windows |
 
-### 使用方法
+### 2. 使用方法
 
 #### Windows (PowerShell)
 
 ```powershell
 # 推送代码
-.push.ps1
+.git_scripts\push.ps1
 
 # 拉取代码
-.pull.ps1
+.git_scripts\pull.ps1
 
 # 同步主分支更新
-.sync.ps1
+.git_scripts\sync.ps1
 ```
 
 #### Linux/Mac (Bash)
@@ -143,7 +143,7 @@ git_scripts/pull.sh
 git_scripts/sync.sh
 ```
 
-## 三、日常开发工作流
+## 四、日常开发工作流
 
 ### 1. 开始新功能
 
@@ -193,9 +193,9 @@ git log --oneline -10
 git branch -a
 ```
 
-## 四、忽略文件管理
+## 五、忽略文件管理
 
-### 已配置的忽略项
+### 1. 已配置的忽略项
 
 当前 `.gitignore` 文件已配置以下忽略规则：
 
@@ -207,14 +207,14 @@ git branch -a
 - **IDE**: `.idea/`, `.vscode/`
 - **依赖**: `huggingface.co/`, `nltk_data/`
 
-### 验证忽略规则
+### 2. 验证忽略规则
 
 ```bash
 # 查看被忽略的文件
 git status --ignored
 ```
 
-## 五、分支策略
+## 六、分支策略
 
 推荐的分支结构：
 
@@ -226,7 +226,7 @@ main (主分支，稳定版本)
   └── docs/xxx (文档分支)
 ```
 
-## 六、常见问题处理
+## 七、常见问题处理
 
 ### 1. 分离头指针状态
 
@@ -252,7 +252,7 @@ git checkout -- <文件名>
 git reset HEAD <文件名>
 ```
 
-## 七、使用建议
+## 八、使用建议
 
 1. **定期同步**：每天开始工作前执行 `sync` 脚本
 2. **频繁提交**：小功能完成后及时提交
@@ -260,7 +260,7 @@ git reset HEAD <文件名>
 4. **提交信息**：使用清晰的提交信息格式
 5. **忽略文件**：确保日志和配置文件不被提交
 
-## 八、命令速查
+## 九、命令速查
 
 | 命令 | 功能 |
 |------|------|
