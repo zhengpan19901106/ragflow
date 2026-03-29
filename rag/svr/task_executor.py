@@ -169,8 +169,11 @@ def set_progress(task_id, from_page=0, to_page=-1, prog=None, msg="Processing...
         raise
     except DoesNotExist:
         logging.warning(f"set_progress({task_id}) got exception DoesNotExist")
+        logging.exception(f"Task {task_id} progress update failed (DoesNotExist): progress={prog}, msg={msg}")
     except Exception as e:
-        logging.exception(f"set_progress({task_id}), progress: {prog}, progress_msg: {msg}, got exception: {e}")
+        logging.error(f"set_progress({task_id}) got exception: {e}, progress={prog}, msg={msg}")
+        logging.exception(f"Full exception stack for set_progress failure:")
+        raise
 
 
 async def collect():
@@ -745,7 +748,7 @@ async def run_dataflow(task: dict):
 
     start_ts = timer()
     set_progress(task_id, prog=0.82, msg="[DOC Engine]:\nStart to index...")
-    e = await insert_chunks(task_id, task["tenant_id"], task["kb_id"], chunks, partial(set_progress, task_id, 0, 100000000))
+    e = await insert_chunks_with_retry(task_id, task["tenant_id"], task["kb_id"], chunks, partial(set_progress, task_id, 0, 100000000))
     if not e:
         PipelineOperationLogService.create(document_id=doc_id, pipeline_id=dataflow_id,
                                            task_type=PipelineTaskType.PARSE, dsl=str(pipeline))
@@ -868,6 +871,36 @@ async def delete_image(kb_id, chunk_id):
         raise
 
 
+async def insert_chunks_with_retry(task_id, task_tenant_id, task_dataset_id, chunks, progress_callback, max_retries=3):
+    """
+    Insert chunks into document store with retry mechanism.
+
+    Args:
+        task_id: Task identifier
+        task_tenant_id: Tenant ID
+        task_dataset_id: Dataset/knowledge base ID
+        chunks: List of chunk dictionaries to insert
+        progress_callback: Callback function for progress updates
+        max_retries: Maximum number of retry attempts (default 3)
+    """
+    last_error = None
+    for attempt in range(max_retries):
+        try:
+            result = await insert_chunks(task_id, task_tenant_id, task_dataset_id, chunks, progress_callback)
+            return result
+        except Exception as e:
+            last_error = e
+            if attempt < max_retries - 1:
+                logging.warning(f"insert_chunks attempt {attempt + 1}/{max_retries} failed: {e}, retrying...")
+                progress_callback(prog=-1, msg=f"Insert chunks failed (attempt {attempt + 1}/{max_retries}): {str(e)}, retrying...")
+                await asyncio.sleep(2)
+            else:
+                logging.error(f"insert_chunks failed after {max_retries} attempts: {e}")
+                progress_callback(prog=-1, msg=f"Insert chunks failed after {max_retries} attempts: {str(e)}")
+                raise
+    raise last_error
+
+
 async def insert_chunks(task_id, task_tenant_id, task_dataset_id, chunks, progress_callback):
     """
     Insert chunks into document store (Elasticsearch OR Infinity).
@@ -920,6 +953,8 @@ async def insert_chunks(task_id, task_tenant_id, task_dataset_id, chunks, progre
             progress_callback(prog=0.8 + 0.1 * (b + 1) / len(chunks), msg="")
         if doc_store_result:
             error_message = f"Insert chunk error: {doc_store_result}, please check log file and Elasticsearch/Infinity status!"
+            logging.error(f"Task {task_id} insert chunk failed: {error_message}")
+            logging.exception("Full exception stack for insert chunk failure:")
             progress_callback(-1, msg=error_message)
             raise Exception(error_message)
         chunk_ids = [chunk["id"] for chunk in chunks[:b + settings.DOC_BULK_SIZE]]
@@ -1138,7 +1173,7 @@ async def do_handle_task(task):
         if has_canceled(task_id):
             progress_callback(-1, msg="Task has been canceled.")
             return False
-        insert_result = await insert_chunks(task_id, task_tenant_id, task_dataset_id, _chunks, progress_callback)
+        insert_result = await insert_chunks_with_retry(task_id, task_tenant_id, task_dataset_id, _chunks, progress_callback)
         return bool(insert_result)
 
     try:
