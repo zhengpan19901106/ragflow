@@ -1,0 +1,77 @@
+# RAGFlow 开发模式配置
+# 将本地源码挂载到容器，修改代码后立即生效，无需重建镜像
+# 
+# 使用方法:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d ragflow-cpu
+#
+# 注意: 需要确保本地源码目录与容器内路径对应
+# Windows用户: 需要WSL2环境支持
+
+services:
+  ragflow-cpu:
+    # 开发模式：挂载源码目录，使代码修改立即生效
+    volumes:
+      # 挂载Python源码目录 (排除 .venv 和 __pycache__)
+      - ../api:/ragflow/api
+      - ../rag:/ragflow/rag
+      - ../deepdoc:/ragflow/deepdoc
+      - ../agent:/ragflow/agent
+      - ../mcp:/ragflow/mcp
+      - ../common:/ragflow/common
+      - ../memory:/ragflow/memory
+      - ../admin:/ragflow/admin
+      # 配置文件和脚本
+      - ../conf:/ragflow/conf
+      - ../pyproject.toml:/ragflow/pyproject.toml
+      - ../uv.lock:/ragflow/uv.lock
+      # 日志目录（保持原有配置）
+      - ./ragflow-logs:/ragflow/logs
+      # Nginx配置（保持原有配置）
+      - ./nginx/ragflow.conf:/etc/nginx/conf.d/ragflow.conf
+      - ./nginx/proxy.conf:/etc/nginx/proxy.conf
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      # 服务配置模板和入口脚本（保持原有配置）
+      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
+      - ./entrypoint.sh:/ragflow/entrypoint.sh
+
+  ragflow-gpu:
+    # 开发模式：挂载源码目录，使代码修改立即生效
+    volumes:
+      # 挂载Python源码目录
+      - ../api:/ragflow/api
+      - ../rag:/ragflow/rag
+      - ../deepdoc:/ragflow/deepdoc
+      - ../agent:/ragflow/agent
+      - ../mcp:/ragflow/mcp
+      - ../common:/ragflow/common
+      - ../memory:/ragflow/memory
+      - ../admin:/ragflow/admin
+      # 配置文件和脚本
+      - ../conf:/ragflow/conf
+      - ../pyproject.toml:/ragflow/pyproject.toml
+      - ../uv.lock:/ragflow/uv.lock
+      # 日志目录（保持原有配置）
+      - ./ragflow-logs:/ragflow/logs
+      # Nginx配置（保持原有配置）
+      - ./nginx/ragflow.conf:/etc/nginx/conf.d/ragflow.conf
+      - ./nginx/proxy.conf:/etc/nginx/proxy.conf
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      # 服务配置模板和入口脚本（保持原有配置）
+      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
+      - ./entrypoint.sh:/ragflow/entrypoint.sh
+
+  # 可选：executor 服务开发模式
+  # executor:
+  #   volumes:
+  #     - ../api:/ragflow/api
+  #     - ../rag:/ragflow/rag
+  #     - ../deepdoc:/ragflow/deepdoc
+  #     - ../agent:/ragflow/agent
+  #     - ../mcp:/ragflow/mcp
+  #     - ../common:/ragflow/common
+  #     - ../memory:/ragflow/memory
+  #     - ../admin:/ragflow/admin
+  #     - ../pyproject.toml:/ragflow/pyproject.toml
+  #     - ../uv.lock:/ragflow/uv.lock
+  #     - ./ragflow-logs:/ragflow/logs
+  #     - ./nginx/ragflow.conf:/etc/nginx/conf.d/ragflow.conf

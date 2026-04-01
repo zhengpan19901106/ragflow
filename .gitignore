@@ -59,6 +59,18 @@ docker/oceanbase/data
 # SeekDB data and conf
 docker/seekdb
 
+# Development scripts
+dev_script/
+dev_scripts/
+
+# Backup files
+docker/task_executor_original.py
+test_siliconflow.py
+ragflow.egg-info/
+
+# Trae AI workspace
+.trae/
+
 
 #--------------------------------------------------#
 # The following was generated with gitignore.nvim: #

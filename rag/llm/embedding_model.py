@@ -714,9 +714,9 @@ class UpstageEmbed(OpenAIEmbed):
 class SILICONFLOWEmbed(Base):
     _FACTORY_NAME = "SILICONFLOW"
 
-    def __init__(self, key, model_name, base_url="https://api.siliconflow.cn/v1/embeddings"):
+    def __init__(self, key, model_name, base_url="https://api.siliconflow.cn/v1"):
         if not base_url:
-            base_url = "https://api.siliconflow.cn/v1/embeddings"
+            base_url = "https://api.siliconflow.cn/v1"
         self.headers = {
             "accept": "application/json",
             "content-type": "application/json",
@@ -742,7 +742,7 @@ class SILICONFLOWEmbed(Base):
                 "input": texts_batch,
                 "encoding_format": "float",
             }
-            response = requests.post(self.base_url, json=payload, headers=self.headers)
+            response = requests.post(self.base_url + "/embeddings", json=payload, headers=self.headers)
             try:
                 res = response.json()
                 ress.extend([d["embedding"] for d in res["data"]])
@@ -759,7 +759,7 @@ class SILICONFLOWEmbed(Base):
             "input": text,
             "encoding_format": "float",
         }
-        response = requests.post(self.base_url, json=payload, headers=self.headers)
+        response = requests.post(self.base_url + "/embeddings", json=payload, headers=self.headers)
         try:
             res = response.json()
             return np.array(res["data"][0]["embedding"]), total_token_count_from_response(res)

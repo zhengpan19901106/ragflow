@@ -136,6 +136,8 @@ def _load_user():
                         return user[0]
         except Exception as e_api_token:
             logging.warning(f"load_user got exception {e_api_token}")
+    
+    return None
 
 
 current_user = LocalProxy(_load_user)
@@ -165,7 +167,8 @@ def login_required(func: Callable[P, Awaitable[T]]) -> Callable[P, Awaitable[T]]
     async def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
         timing_enabled = os.getenv("RAGFLOW_API_TIMING")
         t_start = time.perf_counter() if timing_enabled else None
-        user = current_user
+        # 直接调用_load_user()函数来检查用户是否认证
+        user = _load_user()
         if timing_enabled:
             logging.info(
                 "api_timing login_required auth_ms=%.2f path=%s",
